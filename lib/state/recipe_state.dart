@@ -98,19 +98,20 @@ class RecipeState extends ChangeNotifier {
         ..addAll(_recipes);
 
       final savedRecipes = await _db.getRecipes();
+      final seedIds = _seedRecipes.map((r) => r.id).toSet();
 
-      final savedIds = savedRecipes
-          .map((r) => r.id)
-          .toSet();
-
+      // Always upsert seed recipes so updated internet image URLs persist in SQLite.
       for (final recipe in _seedRecipes) {
-        if (!savedIds.contains(recipe.id)) {
-          await _db.insertRecipe(recipe);
-        }
+        await _db.insertRecipe(recipe);
       }
+
+      final cachedCustomRecipes = savedRecipes
+          .where((r) => !seedIds.contains(r.id))
+          .toList();
 
       _recipes
         ..clear()
+        ..addAll(cachedCustomRecipes)
         ..addAll(_seedRecipes);
 
       _isLoading = false;
@@ -234,6 +235,12 @@ class RecipeState extends ChangeNotifier {
 
       if (!_isCurrent(uid, version)) return;
 
+      for (final recipe in cloudRecipes) {
+        await _db.insertRecipe(recipe);
+      }
+
+      if (!_isCurrent(uid, version)) return;
+
       _recipes
         ..clear()
         ..addAll(cloudRecipes)
@@ -253,7 +260,31 @@ class RecipeState extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      debugPrint('Gagal memuat data pengguna: $e');
+      debugPrint('Gagal memuat data pengguna dari cloud, fallback lokal: $e');
+
+      try {
+        final localRecipes = await _db.getRecipes();
+        final seedIds = _seedRecipes.map((r) => r.id).toSet();
+        final customRecipes = localRecipes
+            .where((r) => !seedIds.contains(r.id))
+            .toList();
+        final localFavorites = await _db.getFavorites(uid);
+
+        if (!_isCurrent(uid, version)) return;
+
+        _recipes
+          ..clear()
+          ..addAll(customRecipes)
+          ..addAll(_seedRecipes);
+
+        _favoriteIds
+          ..clear()
+          ..addAll(localFavorites.map((r) => r.id));
+
+        notifyListeners();
+      } catch (localError) {
+        debugPrint('Gagal memuat fallback lokal: $localError');
+      }
     }
   }
 
@@ -799,6 +830,8 @@ class RecipeState extends ChangeNotifier {
           'Tambahkan kecap manis, garam, dan merica. Masak dengan api besar 2–3 menit.',
           'Sajikan hangat bersama kerupuk atau irisan timun.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Nasi_goreng_indonesia.jpg/960px-Nasi_goreng_indonesia.jpg',
         emoji: '🍚',
         prepMinutes: 10,
         estimatedCost: 10000,
@@ -828,6 +861,8 @@ class RecipeState extends ChangeNotifier {
           'Tambahkan kecap manis lalu masak hingga kuah agak mengental.',
           'Angkat dan sajikan selagi panas.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Mi_goreng_tek-tek.JPG/960px-Mi_goreng_tek-tek.JPG',
         emoji: '🍜',
         prepMinutes: 12,
         estimatedCost: 9000,
@@ -855,6 +890,8 @@ class RecipeState extends ChangeNotifier {
           'Tuang saus tiram dan sejumput garam, aduk merata.',
           'Masak cukup 2 menit agar warna kangkung tetap hijau segar.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Tumis_Kangkung.jpg/960px-Tumis_Kangkung.jpg',
         emoji: '🥬',
         prepMinutes: 10,
         estimatedCost: 8000,
@@ -882,6 +919,8 @@ class RecipeState extends ChangeNotifier {
           'Tuang adonan dari jarak sedikit tinggi agar tepinya berserat krispi.',
           'Balik sekali saat bagian bawah kecokelatan, masak hingga matang merata.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/FoodOmelete.jpg/960px-FoodOmelete.jpg',
         emoji: '🍳',
         prepMinutes: 12,
         estimatedCost: 11000,
@@ -910,6 +949,8 @@ class RecipeState extends ChangeNotifier {
           'Tambahkan sedikit air kaldu, garam, dan gula. Aduk hingga meresap.',
           'Masukkan daun kemangi sesaat sebelum api dimatikan.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Ayam_Suwir_Rica-Rica_1.jpg/960px-Ayam_Suwir_Rica-Rica_1.jpg',
         emoji: '🍗',
         prepMinutes: 25,
         estimatedCost: 22000,
@@ -937,6 +978,8 @@ class RecipeState extends ChangeNotifier {
           'Tambahkan kol, garam, dan lada. Masak 3 menit lagi.',
           'Taburi seledri dan daun bawang lalu sajikan hangat.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Soto_Soup.jpg/960px-Soto_Soup.jpg',
         emoji: '🍲',
         prepMinutes: 20,
         estimatedCost: 12000,
@@ -964,6 +1007,8 @@ class RecipeState extends ChangeNotifier {
           'Celupkan pisang ke adonan lalu goreng di minyak panas hingga keemasan.',
           'Tiriskan dan siram madu di atasnya sebelum disajikan.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Pisang_goreng_klasik.jpg/960px-Pisang_goreng_klasik.jpg',
         emoji: '🍌',
         prepMinutes: 15,
         estimatedCost: 10000,
@@ -990,6 +1035,8 @@ class RecipeState extends ChangeNotifier {
           'Peras lemon, aduk, lalu masukkan irisan 1–2 lemon.',
           'Tambahkan es batu secukupnya dan sajikan segera.',
         ],
+        imageUrl:
+            'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Es_Teh_Lemon.jpg/960px-Es_Teh_Lemon.jpg',
         emoji: '🍋',
         prepMinutes: 5,
         estimatedCost: 5000,

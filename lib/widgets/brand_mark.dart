@@ -11,30 +11,42 @@ class BrandMark extends StatelessWidget {
   final double size;
   final bool inverted;
 
+  static const String assetPath = 'assets/images/app_logo.png';
+
   @override
   Widget build(BuildContext context) {
-    final bg = inverted ? Colors.white : AppColors.primary;
-    final fg = inverted ? AppColors.primary : Colors.white;
+    final radius = BorderRadius.circular(size * 0.28);
+
     return Container(
       width: size,
       height: size,
+      padding: EdgeInsets.all(size * 0.08),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(size * 0.32),
-        boxShadow: inverted
+        color: Colors.white,
+        borderRadius: radius,
+        border: inverted
             ? null
-            : [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.25),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+            : Border.all(
+                color: AppColors.borderLight,
+                width: 1,
+              ),
+        boxShadow: [
+          BoxShadow(
+            color: (inverted ? Colors.black : AppColors.primary)
+                .withValues(alpha: inverted ? 0.14 : 0.16),
+            blurRadius: inverted ? 10 : 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
-      child: Icon(
-        Icons.restaurant_menu_rounded,
-        color: fg,
-        size: size * 0.56,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.2),
+        child: Image.asset(
+          assetPath,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+          semanticLabel: 'Logo DapurKos',
+        ),
       ),
     );
   }

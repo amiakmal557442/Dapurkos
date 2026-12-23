@@ -96,7 +96,7 @@ class _LoginPageState extends State<LoginPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Center(
-                      child: BrandMark(size: 52),
+                      child: BrandMark(size: 80),
                     ),
                     const SizedBox(height: 20),
                     Center(

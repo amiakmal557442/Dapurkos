@@ -6,6 +6,7 @@ import '../models/user.dart';
 import '../state/account_state.dart';
 import '../state/recipe_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/brand_mark.dart';
 import '../widgets/recipe_card.dart';
 import 'history_page.dart';
 import 'recipe_detail_page.dart';
@@ -148,6 +149,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                       const SizedBox(width: 10),
+                      const BrandMark(size: 32),
+                      const SizedBox(width: 8),
                       Text(
                         'DapurKos',
                         style: theme.textTheme.titleMedium?.copyWith(

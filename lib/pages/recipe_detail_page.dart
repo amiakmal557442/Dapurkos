@@ -5,6 +5,7 @@ import '../models/recipe.dart';
 import '../state/account_state.dart';
 import '../state/recipe_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/recipe_image.dart';
 import 'recipe_form_page.dart';
 
 class RecipeDetailPage extends StatefulWidget {
@@ -286,12 +287,11 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
             children: [
               // RECIPE HEADER
               Container(
-                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
                       current.accentColor.withValues(
-                        alpha: 0.9,
+                        alpha: 0.92,
                       ),
                       current.accentColor,
                     ],
@@ -304,94 +304,98 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
                   crossAxisAlignment:
                       CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(
-                              alpha: 0.22,
-                            ),
-                            borderRadius:
-                                BorderRadius.circular(20),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            current.emoji,
-                            style: const TextStyle(
-                              fontSize: 38,
+                    // Hero food photo
+                    SizedBox(
+                      height: 196,
+                      width: double.infinity,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: RecipeImage(
+                              imageUrl: current.imageUrl,
+                              fallbackEmoji: current.emoji,
+                              fallbackBg: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(24),
+                              ),
+                              emojiSize: 64,
                             ),
                           ),
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding:
-                              const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(
-                              alpha: 0.22,
+                          Positioned(
+                            top: 14,
+                            right: 14,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Text(
+                                '${current.category.emoji} ${current.category.label}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ),
-                            borderRadius:
-                                BorderRadius.circular(18),
                           ),
-                          child: Text(
-                            current.category.label,
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            current.name,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              height: 1.2,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      current.name,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        height: 1.2,
+                          const SizedBox(height: 8),
+                          Text(
+                            current.description,
+                            style: TextStyle(
+                              color: Colors.white.withValues(
+                                alpha: 0.92,
+                              ),
+                              fontSize: 13.5,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _HeroChip(
+                                icon: Icons.schedule_rounded,
+                                label: '${current.prepMinutes} menit',
+                              ),
+                              _HeroChip(
+                                icon: Icons.payments_outlined,
+                                label: current.fullFormattedCost,
+                              ),
+                              _HeroChip(
+                                icon: Icons.people_outline_rounded,
+                                label: '${current.servings} porsi',
+                              ),
+                              _HeroChip(
+                                icon: Icons.bolt_rounded,
+                                label: current.difficulty,
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      current.description,
-                      style: TextStyle(
-                        color: Colors.white.withValues(
-                          alpha: 0.92,
-                        ),
-                        fontSize: 13.5,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _HeroChip(
-                          icon: Icons.schedule_rounded,
-                          label: '${current.prepMinutes} menit',
-                        ),
-                        _HeroChip(
-                          icon: Icons.payments_outlined,
-                          label: current.fullFormattedCost,
-                        ),
-                        _HeroChip(
-                          icon: Icons.people_outline_rounded,
-                          label: '${current.servings} porsi',
-                        ),
-                        _HeroChip(
-                          icon: Icons.bolt_rounded,
-                          label: current.difficulty,
-                        ),
-                      ],
                     ),
                   ],
                 ),

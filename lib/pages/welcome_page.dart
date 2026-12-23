@@ -66,7 +66,7 @@ class WelcomePage extends StatelessWidget {
                                   const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      BrandMark(size: 40, inverted: true),
+                                      BrandMark(size: 44, inverted: true),
                                       SizedBox(width: 10),
                                       Text(
                                         'DapurKos',

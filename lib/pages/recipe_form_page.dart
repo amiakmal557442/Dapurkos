@@ -1,7 +1,14 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../models/recipe.dart';
 import '../theme/app_theme.dart';
+import '../widgets/recipe_image.dart';
 
 class RecipeFormPage extends StatefulWidget {
   const RecipeFormPage({
@@ -17,6 +24,7 @@ class RecipeFormPage extends StatefulWidget {
 
 class _RecipeFormPageState extends State<RecipeFormPage> {
   final _formKey = GlobalKey<FormState>();
+  final _picker = ImagePicker();
 
   late final TextEditingController _nameController;
   late final TextEditingController _descController;
@@ -30,6 +38,8 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   late String _difficulty;
   late String _emoji;
   late int _colorValue;
+  String? _imageUrl;
+  bool _isPickingImage = false;
 
   bool get _isEditing => widget.existingRecipe != null;
 
@@ -66,6 +76,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
     _difficulty = e?.difficulty ?? 'Mudah';
     _emoji = e?.emoji ?? '🍳';
     _colorValue = e?.accentColorValue ?? recipeColorOptions.first;
+    _imageUrl = e?.imageUrl;
   }
 
   @override
@@ -79,6 +90,108 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
     _stepsController.dispose();
 
     super.dispose();
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    if (_isPickingImage) return;
+    setState(() => _isPickingImage = true);
+
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 900,
+        maxHeight: 900,
+        imageQuality: 78,
+      );
+
+      if (picked == null) return;
+
+      String savedPath = picked.path;
+
+      // Copy into app documents directory so image persists across restarts/closing.
+      if (!kIsWeb) {
+        final docsDir = await getApplicationDocumentsDirectory();
+        final imagesDir = Directory(p.join(docsDir.path, 'recipe_images'));
+        if (!imagesDir.existsSync()) {
+          await imagesDir.create(recursive: true);
+        }
+
+        final ext = p.extension(picked.path).isNotEmpty
+            ? p.extension(picked.path)
+            : '.jpg';
+        final fileName = 'recipe_${DateTime.now().microsecondsSinceEpoch}$ext';
+        final targetPath = p.join(imagesDir.path, fileName);
+        final copied = await File(picked.path).copy(targetPath);
+        savedPath = copied.path;
+      }
+
+      if (!mounted) return;
+      setState(() => _imageUrl = savedPath);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal mengambil gambar: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isPickingImage = false);
+      }
+    }
+  }
+
+  Future<void> _enterImageUrl() async {
+    final controller = TextEditingController(
+      text: (_imageUrl != null && _imageUrl!.startsWith('http'))
+          ? _imageUrl!
+          : '',
+    );
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('URL Gambar Makanan'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.url,
+          decoration: const InputDecoration(
+            hintText: 'https://contoh.com/foto-makanan.jpg',
+            prefixIcon: Icon(Icons.link_rounded),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(0, 42),
+            ),
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Pakai'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+    if (result == null || result.isEmpty) return;
+
+    if (!result.startsWith('http://') && !result.startsWith('https://')) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('URL harus diawali http:// atau https://'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _imageUrl = result);
   }
 
   void _save() {
@@ -106,7 +219,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
           : _descController.text.trim(),
       ingredients: ingredients,
       steps: steps,
-      imageUrl: widget.existingRecipe?.imageUrl,
+      imageUrl: _imageUrl,
       emoji: _emoji,
       prepMinutes: int.parse(_minutesController.text.trim()),
       estimatedCost: int.parse(_costController.text.trim()),
@@ -132,6 +245,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final hasImage = _imageUrl != null && _imageUrl!.trim().isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -157,20 +271,15 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.surfaceDark
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        _emoji,
-                        style: const TextStyle(fontSize: 28),
-                      ),
+                    RecipeImage(
+                      imageUrl: _imageUrl,
+                      fallbackEmoji: _emoji,
+                      fallbackBg:
+                          isDark ? AppColors.surfaceDark : Colors.white,
+                      width: 56,
+                      height: 56,
+                      borderRadius: BorderRadius.circular(14),
+                      emojiSize: 28,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -291,7 +400,165 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
+
+              // =====================================
+              // TAMBAHKAN GAMBAR (right below Kategori)
+              // =====================================
+              Text(
+                'Tambahkan Gambar',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.surfaceDark : Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: isDark
+                        ? AppColors.borderDark
+                        : AppColors.borderLight,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    if (hasImage) ...[
+                      Stack(
+                        children: [
+                          RecipeImage(
+                            imageUrl: _imageUrl,
+                            fallbackEmoji: _emoji,
+                            fallbackBg: isDark
+                                ? AppColors.surfaceDarkElevated
+                                : AppColors.pastelPeach,
+                            width: double.infinity,
+                            height: 168,
+                            borderRadius: BorderRadius.circular(14),
+                            emojiSize: 44,
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: InkWell(
+                              onTap: () => setState(() => _imageUrl = null),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.6),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.close_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ] else ...[
+                      Container(
+                        width: double.infinity,
+                        height: 112,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.surfaceDarkElevated
+                              : AppColors.backgroundLight,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.borderDark
+                                : AppColors.borderLight,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_photo_alternate_outlined,
+                              size: 34,
+                              color: isDark
+                                  ? AppColors.primaryLight
+                                  : AppColors.primary,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Pilih foto makanan dari galeri, kamera, atau URL',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? AppColors.textSecondaryDark
+                                    : AppColors.textSecondaryLight,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (_isPickingImage)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: LinearProgressIndicator(),
+                      )
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 42),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                            ),
+                            onPressed: () => _pickImage(ImageSource.gallery),
+                            icon: const Icon(
+                              Icons.photo_library_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Galeri'),
+                          ),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 42),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                            ),
+                            onPressed: () => _pickImage(ImageSource.camera),
+                            icon: const Icon(
+                              Icons.photo_camera_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Kamera'),
+                          ),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 42),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                            ),
+                            onPressed: _enterImageUrl,
+                            icon: const Icon(Icons.link_rounded, size: 18),
+                            label: const Text('URL'),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
 
               Text(
                 'Tingkat Kesulitan',
@@ -354,7 +621,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
               const SizedBox(height: 18),
 
               Text(
-                'Ikon Makanan',
+                'Ikon Makanan (Cadangan)',
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
