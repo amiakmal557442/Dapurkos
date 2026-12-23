@@ -31,7 +31,7 @@ class CustomBottomNav extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.07),
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -47,42 +47,45 @@ class CustomBottomNav extends StatelessWidget {
                 onTap: () => onTabSelected(0),
               ),
               _NavItem(
-                icon: Icons.explore_rounded,
-                label: 'Jelajahi',
+                icon: Icons.search_rounded,
+                label: 'Cari',
                 selected: currentIndex == 1,
                 onTap: () => onTabSelected(1),
               ),
-              // Center raised '+' button
+              // Center raised '+' button to add a personal recipe
               GestureDetector(
                 onTap: onAddPressed,
-                child: Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primaryLight, AppColors.primary],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.35),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
+                child: Tooltip(
+                  message: 'Tambah Resep',
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppColors.primaryLight, AppColors.primary],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.add_rounded,
-                    color: Colors.white,
-                    size: 28,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.36),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
                 ),
               ),
               _NavItem(
-                icon: Icons.bar_chart_rounded,
-                label: 'Statistik',
+                icon: Icons.favorite_rounded,
+                label: 'Favorit',
                 selected: currentIndex == 2,
                 onTap: () => onTabSelected(2),
               ),
@@ -117,9 +120,8 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeColor = isDark ? AppColors.primaryLight : AppColors.primary;
-    final inactiveColor = isDark
-        ? AppColors.textSecondaryDark
-        : const Color(0xFF9EA6BD);
+    final inactiveColor =
+        isDark ? AppColors.textSecondaryDark : const Color(0xFF9C8F87);
 
     return Expanded(
       child: InkWell(

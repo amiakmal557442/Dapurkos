@@ -20,7 +20,6 @@ class _RegisterPageState extends State<RegisterPage> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
-  // Local UI state for password visibility
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
 
@@ -58,12 +57,11 @@ class _RegisterPageState extends State<RegisterPage> {
       role: 'Mahasiswa',
     );
 
-    // Modul 7: context.read inside callback
     final success = context.read<AccountState>().register(user);
     if (!success) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('NIM sudah terdaftar')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('NIM sudah terdaftar')),
+      );
       return;
     }
 
@@ -79,7 +77,10 @@ class _RegisterPageState extends State<RegisterPage> {
       appBar: AppBar(
         title: const Text('Daftar Akun'),
         actions: [
-          TextButton(onPressed: _resetForm, child: const Text('Reset')),
+          TextButton(
+            onPressed: _resetForm,
+            child: const Text('Reset'),
+          ),
         ],
       ),
       body: SafeArea(
@@ -91,7 +92,7 @@ class _RegisterPageState extends State<RegisterPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Buat akun habit_tracker',
+                  'Buat akun DapurKos',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
@@ -99,7 +100,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Mulai catat target harian dan bangun kebiasaan positif bersama.',
+                  'Simpan resep favorit dan catatan masak hemat pribadi milikmu.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: isDark
                         ? AppColors.textSecondaryDark

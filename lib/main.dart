@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'models/user.dart';
 import 'pages/welcome_page.dart';
 import 'state/account_state.dart';
-import 'state/habit_state.dart';
+import 'state/recipe_state.dart';
 import 'state/theme_state.dart';
 import 'theme/app_theme.dart';
 
@@ -13,18 +13,22 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => AccountState(seedAccount: HabitTrackApp.sampleUser),
+          create: (_) => AccountState(seedAccount: DapurKosApp.sampleUser),
         ),
-        ChangeNotifierProvider(create: (_) => ThemeState()),
-        ChangeNotifierProvider(create: (_) => HabitState()),
+        ChangeNotifierProvider(
+          create: (_) => ThemeState(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => RecipeState(),
+        ),
       ],
-      child: const HabitTrackApp(),
+      child: const DapurKosApp(),
     ),
   );
 }
 
-class HabitTrackApp extends StatelessWidget {
-  const HabitTrackApp({super.key});
+class DapurKosApp extends StatelessWidget {
+  const DapurKosApp({super.key});
 
   static const User sampleUser = User(
     name: 'Akmal Hidayat',
@@ -40,12 +44,14 @@ class HabitTrackApp extends StatelessWidget {
     final themeMode = context.select<ThemeState, ThemeMode>((s) => s.mode);
 
     return MaterialApp(
-      title: 'habit_tracker',
+      title: 'DapurKos',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      routes: {'/welcome': (_) => const WelcomePage()},
+      routes: {
+        '/welcome': (_) => const WelcomePage(),
+      },
       home: const WelcomePage(),
     );
   }

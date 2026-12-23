@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/user.dart';
 import '../state/account_state.dart';
-import '../state/habit_state.dart';
+import '../state/recipe_state.dart';
 import '../state/theme_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_drawer.dart';
@@ -48,7 +48,7 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // User header card
+          // Header card
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -99,7 +99,7 @@ class ProfilePage extends StatelessWidget {
                       Text(
                         '${user.nim} • ${user.role}',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.88),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -110,7 +110,7 @@ class ProfilePage extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: Colors.white.withValues(alpha: 0.82),
                           fontSize: 12,
                         ),
                       ),
@@ -122,32 +122,32 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Compact stats strip
-          Consumer<HabitState>(
-            builder: (context, habitState, _) {
+          // Culinary stats strip
+          Consumer<RecipeState>(
+            builder: (context, recipeState, _) {
               return Row(
                 children: [
                   Expanded(
                     child: _ProfileMiniStat(
-                      label: 'Kebiasaan',
-                      value: '${habitState.habits.length}',
+                      label: 'Total Resep',
+                      value: '${recipeState.recipes.length}',
                       color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _ProfileMiniStat(
-                      label: 'Best Streak',
-                      value: '${habitState.getBestStreak()} hr',
-                      color: const Color(0xFFB45309),
+                      label: 'Favorit',
+                      value: '${recipeState.favoriteCount}',
+                      color: AppColors.danger,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _ProfileMiniStat(
-                      label: '7 Hari',
-                      value: '${habitState.getWeeklySuccessPercent()}%',
-                      color: AppColors.success,
+                      label: 'Catatan',
+                      value: '${recipeState.notesCount}',
+                      color: AppColors.secondary,
                     ),
                   ),
                 ],
@@ -156,7 +156,6 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // Account & Settings Menu
           Text(
             'Pengaturan Akun',
             style: theme.textTheme.titleSmall?.copyWith(
@@ -191,13 +190,13 @@ class ProfilePage extends StatelessWidget {
                 ListTile(
                   leading: const _MenuIcon(
                     icon: Icons.history_rounded,
-                    color: Color(0xFF7C3AED),
+                    color: AppColors.secondary,
                   ),
                   title: const Text(
                     'Riwayat Aktivitas',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text('Log login, profil, dan kebiasaan'),
+                  subtitle: const Text('Log login, profil, dan aktivitas resep'),
                   trailing: Selector<AccountState, int>(
                     selector: (_, s) => s.activities.length,
                     builder: (_, count, _) => Container(
@@ -231,7 +230,7 @@ class ProfilePage extends StatelessWidget {
                       icon: themeState.isDark
                           ? Icons.dark_mode_rounded
                           : Icons.light_mode_rounded,
-                      color: const Color(0xFFD97706),
+                      color: AppColors.warning,
                     ),
                     title: const Text(
                       'Mode Gelap',

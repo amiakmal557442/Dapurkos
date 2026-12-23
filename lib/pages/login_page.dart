@@ -71,9 +71,7 @@ class _LoginPageState extends State<LoginPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Masuk'),
-      ),
+      appBar: AppBar(title: const Text('Masuk')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
@@ -93,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Masuk menggunakan NIM dan kata sandi untuk melanjutkan progres kebiasaanmu.',
+                  'Masuk ke DapurKos untuk mencari resep hemat, menyimpan favorit, dan melihat catatan masakmu.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: isDark
                         ? AppColors.textSecondaryDark
@@ -102,7 +100,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 20),
 
-                // Quick demo credentials hint card
+                // Demo credentials card
                 InkWell(
                   onTap: _fillDemoAccount,
                   borderRadius: BorderRadius.circular(14),
@@ -118,7 +116,7 @@ class _LoginPageState extends State<LoginPage> {
                           : AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.2),
+                        color: AppColors.primary.withValues(alpha: 0.24),
                       ),
                     ),
                     child: Row(
@@ -150,7 +148,7 @@ class _LoginPageState extends State<LoginPage> {
                 Text(
                   'NIM',
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -174,7 +172,7 @@ class _LoginPageState extends State<LoginPage> {
                 Text(
                   'Kata Sandi',
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -247,7 +245,7 @@ class _LoginPageState extends State<LoginPage> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _submitLogin,
-                    child: const Text('Masuk ke Beranda'),
+                    child: const Text('Masuk ke DapurKos'),
                   ),
                 ),
                 const SizedBox(height: 16),

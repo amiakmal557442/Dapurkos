@@ -5,7 +5,7 @@ import '../pages/edit_profile_page.dart';
 import '../pages/history_page.dart';
 import '../pages/login_page.dart';
 import '../state/account_state.dart';
-import '../state/habit_state.dart';
+import '../state/recipe_state.dart';
 import '../state/theme_state.dart';
 import '../theme/app_theme.dart';
 
@@ -13,11 +13,11 @@ Future<void> showLogoutConfirmDialog(
   BuildContext context, {
   bool closeDrawerFirst = false,
 }) async {
-  // Capture Navigator & providers BEFORE closing the drawer or awaiting showDialog,
+  // Capture Navigator & providers BEFORE closing drawer or awaiting showDialog,
   // because closing the drawer unmounts AppDrawer's BuildContext.
   final navigator = Navigator.of(context);
   final account = context.read<AccountState>();
-  final habitState = context.read<HabitState>();
+  final recipeState = context.read<RecipeState>();
 
   if (closeDrawerFirst) {
     navigator.pop();
@@ -50,7 +50,7 @@ Future<void> showLogoutConfirmDialog(
   );
 
   if (shouldLogout == true) {
-    habitState.setActiveTab(0);
+    recipeState.setActiveTab(0);
     navigator.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => route.isFirst,
@@ -87,7 +87,7 @@ class AppDrawer extends StatelessWidget {
                 initial,
                 style: const TextStyle(
                   fontSize: 28,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.primary,
                 ),
               ),
@@ -104,15 +104,28 @@ class AppDrawer extends StatelessWidget {
             onTap: () => Navigator.pop(context),
           ),
           ListTile(
+            leading: const Icon(Icons.favorite_rounded, color: AppColors.danger),
+            title: const Text('Resep Favorit'),
+            trailing: Selector<RecipeState, int>(
+              selector: (_, s) => s.favoriteCount,
+              builder: (_, count, _) => _DrawerBadge(
+                count: count,
+                color: AppColors.danger,
+              ),
+            ),
+            onTap: () {
+              Navigator.pop(context);
+              context.read<RecipeState>().setActiveTab(2);
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.edit_rounded),
             title: const Text('Edit Profil'),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const EditProfilePage(),
-                ),
+                MaterialPageRoute(builder: (_) => const EditProfilePage()),
               );
             },
           ),
@@ -121,29 +134,16 @@ class AppDrawer extends StatelessWidget {
             title: const Text('Riwayat Aktivitas'),
             trailing: Selector<AccountState, int>(
               selector: (_, s) => s.activities.length,
-              builder: (_, count, _) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '$count',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
+              builder: (_, count, _) => _DrawerBadge(
+                count: count,
+                color: AppColors.primary,
               ),
             ),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const HistoryPage(),
-                ),
+                MaterialPageRoute(builder: (_) => const HistoryPage()),
               );
             },
           ),
@@ -152,7 +152,9 @@ class AppDrawer extends StatelessWidget {
           Consumer<ThemeState>(
             builder: (context, theme, _) => SwitchListTile(
               secondary: Icon(
-                theme.isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                theme.isDark
+                    ? Icons.dark_mode_rounded
+                    : Icons.light_mode_rounded,
               ),
               title: const Text('Mode Gelap'),
               value: theme.isDark,
@@ -166,11 +168,38 @@ class AppDrawer extends StatelessWidget {
               'Keluar',
               style: TextStyle(color: AppColors.danger),
             ),
-            onTap: () {
-              showLogoutConfirmDialog(context, closeDrawerFirst: true);
-            },
+            onTap: () => showLogoutConfirmDialog(context, closeDrawerFirst: true),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DrawerBadge extends StatelessWidget {
+  const _DrawerBadge({
+    required this.count,
+    required this.color,
+  });
+
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        '$count',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
       ),
     );
   }

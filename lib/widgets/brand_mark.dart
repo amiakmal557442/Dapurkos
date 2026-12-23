@@ -32,16 +32,16 @@ class BrandMark extends StatelessWidget {
               ],
       ),
       child: Icon(
-        Icons.bolt_rounded,
+        Icons.restaurant_menu_rounded,
         color: fg,
-        size: size * 0.58,
+        size: size * 0.56,
       ),
     );
   }
 }
 
-class ConcentricRings extends StatelessWidget {
-  const ConcentricRings({
+class WarmRings extends StatelessWidget {
+  const WarmRings({
     super.key,
     required this.child,
   });
@@ -51,26 +51,26 @@ class ConcentricRings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _ConcentricRingsPainter(),
+      painter: _WarmRingsPainter(),
       child: child,
     );
   }
 }
 
-class _ConcentricRingsPainter extends CustomPainter {
+class _WarmRingsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.5, size.height * 0.42);
+    final center = Offset(size.width * 0.5, size.height * 0.38);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
       ..color = Colors.white.withValues(alpha: 0.14);
 
-    for (final radius in [95.0, 145.0, 195.0, 245.0]) {
+    for (final radius in [90.0, 140.0, 190.0, 240.0]) {
       canvas.drawCircle(center, radius, paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _ConcentricRingsPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _WarmRingsPainter oldDelegate) => false;
 }

@@ -1,46 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../models/habit.dart';
+import '../models/recipe.dart';
 import '../models/user.dart';
 import '../state/account_state.dart';
-import '../state/habit_state.dart';
+import '../state/recipe_state.dart';
 import '../theme/app_theme.dart';
-import '../widgets/date_strip.dart';
-import '../widgets/habit_card.dart';
-import 'habit_detail_page.dart';
-import 'habit_form_page.dart';
+import '../widgets/recipe_card.dart';
 import 'history_page.dart';
+import 'recipe_detail_page.dart';
+import 'recipe_form_page.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  // Local UI state for segmented toggle ('Hari Ini' vs 'Ringkasan')
-  int _viewMode = 0;
-
-  void _openHabitDetail(BuildContext context, Habit habit) {
-    // Bab XIV Tabel 14.2: Passing object model (Habit) via constructor.
+  void _openDetail(BuildContext context, Recipe recipe) {
+    // Bab XIV Tabel 14.2: Passing object model (Recipe) via constructor.
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => HabitDetailPage(habit: habit),
-      ),
+      MaterialPageRoute(builder: (_) => RecipeDetailPage(recipe: recipe)),
     );
   }
 
-  Future<void> _openCreateHabit(BuildContext context) async {
-    final created = await Navigator.push<Habit>(
+  Future<void> _openCreateRecipe(BuildContext context) async {
+    final created = await Navigator.push<Recipe>(
       context,
-      MaterialPageRoute(builder: (_) => const HabitFormPage()),
+      MaterialPageRoute(builder: (_) => const RecipeFormPage()),
     );
     if (!context.mounted || created == null) return;
-    context.read<HabitState>().addHabit(created);
+    context.read<RecipeState>().addRecipe(created);
     context.read<AccountState>().logCustomActivity(
-          'Menambah kebiasaan "${created.title}"',
+          'Menambah resep "${created.name}"',
         );
   }
 
@@ -48,7 +37,6 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    // Modul 7: context.select rebuilds only when currentUser changes.
     final user = context.select<AccountState, User?>((s) => s.currentUser);
     if (user == null) return const SizedBox.shrink();
 
@@ -59,19 +47,47 @@ class _HomePageState extends State<HomePage> {
       bottom: false,
       child: CustomScrollView(
         slivers: [
-          // Top Header (Menu, Notification, Activity Badge, Avatar)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Top Bar: Menu, Activity Badge, Avatar
                   Row(
                     children: [
-                      _HeaderIconButton(
-                        icon: Icons.menu_rounded,
-                        tooltip: 'Menu',
-                        onTap: () => Scaffold.of(context).openDrawer(),
+                      Tooltip(
+                        message: 'Menu',
+                        child: InkWell(
+                          onTap: () => Scaffold.of(context).openDrawer(),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.surfaceDark
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isDark
+                                    ? AppColors.borderDark
+                                    : AppColors.borderLight,
+                              ),
+                            ),
+                            child: const Icon(Icons.menu_rounded, size: 20),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'DapurKos',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: isDark
+                              ? AppColors.primaryLight
+                              : AppColors.primary,
+                        ),
                       ),
                       const Spacer(),
                       // Modul 7: Selector only rebuilds badge when activities count changes.
@@ -121,32 +137,9 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Consumer<HabitState>(
-                        builder: (context, habitState, _) => _HeaderIconButton(
-                          icon: habitState.reminderEnabled
-                              ? Icons.notifications_active_outlined
-                              : Icons.notifications_off_outlined,
-                          tooltip: 'Pengingat',
-                          showDot: habitState.reminderEnabled,
-                          onTap: () {
-                            final next = !habitState.reminderEnabled;
-                            context.read<HabitState>().setReminderEnabled(next);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  next
-                                      ? 'Pengingat harian diaktifkan (simulasi FCM)'
-                                      : 'Pengingat harian dijeda',
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () =>
-                            context.read<HabitState>().setActiveTab(3),
+                            context.read<RecipeState>().setActiveTab(3),
                         child: CircleAvatar(
                           radius: 20,
                           backgroundColor: AppColors.primary,
@@ -154,7 +147,7 @@ class _HomePageState extends State<HomePage> {
                             initial,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                               fontSize: 16,
                             ),
                           ),
@@ -163,6 +156,7 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                   const SizedBox(height: 16),
+
                   Text(
                     'Halo, $firstName 👋',
                     style: theme.textTheme.headlineSmall?.copyWith(
@@ -172,7 +166,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Ayo bangun kebiasaan baik hari ini!',
+                    'Mau masak hemat apa hari ini?',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: isDark
                           ? AppColors.textSecondaryDark
@@ -180,28 +174,59 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  // Segmented switch ('Hari Ini' / 'Ringkasan')
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.surfaceDark
-                          : const Color(0xFFEBEEF7),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Row(
-                      children: [
-                        _SegmentPill(
-                          label: 'Hari Ini',
-                          selected: _viewMode == 0,
-                          onTap: () => setState(() => _viewMode = 0),
+
+                  // Search shortcut bar -> opens Cari tab
+                  InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => context.read<RecipeState>().setActiveTab(1),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark ? AppColors.surfaceDark : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.borderDark
+                              : AppColors.borderLight,
                         ),
-                        _SegmentPill(
-                          label: 'Ringkasan',
-                          selected: _viewMode == 1,
-                          onTap: () => setState(() => _viewMode = 1),
-                        ),
-                      ],
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.search_rounded,
+                            color: isDark
+                                ? AppColors.textSecondaryDark
+                                : AppColors.textSecondaryLight,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Cari resep, kategori, atau bahan...',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: isDark
+                                    ? AppColors.textSecondaryDark
+                                    : AppColors.textSecondaryLight,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: const Icon(
+                              Icons.tune_rounded,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -209,172 +234,111 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 
-          // Content driven by HabitState
           SliverToBoxAdapter(
-            child: Consumer<HabitState>(
-              builder: (context, habitState, _) {
-                final dates = habitState.getLastSevenDays();
-                final completed = habitState.getCompletedCount();
-                final total = habitState.habits.length;
-                final rate = habitState.getCompletionRate();
-                final percent = (rate * 100).round();
+            child: Consumer<RecipeState>(
+              builder: (context, recipeState, _) {
+                final featured = recipeState.budgetRecipes;
+                final list = recipeState.selectedCategory == null
+                    ? recipeState.recipes
+                    : recipeState.recipes
+                        .where(
+                          (r) => r.category == recipeState.selectedCategory,
+                        )
+                        .toList();
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 10),
-                    DateStrip(
-                      dates: dates,
-                      selectedDate: habitState.selectedDate,
-                      onSelected: (date) =>
-                          context.read<HabitState>().setSelectedDate(date),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Royal Blue Progress Banner (Routiner signature!)
+                    // Warm promo banner
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.primaryLight, AppColors.primary],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () {
+                          final state = context.read<RecipeState>();
+                          state.setMaxBudget(12000);
+                          state.setActiveTab(1);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [
+                                AppColors.primaryLight,
+                                AppColors.primary,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(22),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.28),
+                                blurRadius: 16,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
                           ),
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.28),
-                              blurRadius: 16,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 56,
-                              height: 56,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  CircularProgressIndicator(
-                                    value: rate,
-                                    strokeWidth: 5,
-                                    backgroundColor:
-                                        Colors.white.withValues(alpha: 0.24),
-                                    valueColor:
-                                        const AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    '$percent%',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    percent >= 100
-                                        ? 'Semua target tercapai! 🎉'
-                                        : percent >= 50
-                                            ? 'Progres bagus, lanjutkan! 🔥'
-                                            : 'Target harianmu menanti! 💪',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    '$completed dari $total kebiasaan selesai',
-                                    style: TextStyle(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.85),
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Soal F: Daily Motivational Quote Card (ready for REST API)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
                           child: Row(
                             children: [
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.primary
-                                          .withValues(alpha: 0.18)
-                                      : AppColors.primarySoft,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.format_quote_rounded,
-                                  color: AppColors.primary,
-                                  size: 22,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      '"${habitState.currentQuote.text}"',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        height: 1.35,
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.22),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Text(
+                                        'RAMAH KANTONG',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 0.5,
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '— ${habitState.currentQuote.author}',
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      'Menu Akhir Bulan ≤ Rp 12rb',
                                       style: TextStyle(
-                                        fontSize: 11,
-                                        color: isDark
-                                            ? AppColors.textSecondaryDark
-                                            : AppColors.textSecondaryLight,
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      '${featured.length} resep simpel siap dimasak hari ini',
+                                      style: TextStyle(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.88),
+                                        fontSize: 12,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                tooltip: 'Kutipan lainnya',
-                                onPressed: () =>
-                                    context.read<HabitState>().nextQuote(),
-                                icon: const Icon(
-                                  Icons.refresh_rounded,
-                                  size: 20,
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 58,
+                                height: 58,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  '🍛',
+                                  style: TextStyle(fontSize: 32),
                                 ),
                               ),
                             ],
@@ -383,29 +347,30 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
 
-                    const SizedBox(height: 18),
-
-                    // Section header
+                    // Featured horizontal carousel
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Row(
                         children: [
-                          Text(
-                            _viewMode == 0
-                                ? 'Kebiasaan'
-                                : 'Ringkasan Mingguan',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
+                          Expanded(
+                            child: Text(
+                              'Rekomendasi Anak Kos',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
-                          const Spacer(),
                           TextButton(
-                            onPressed: () => _viewMode == 0
-                                ? _openCreateHabit(context)
-                                : context.read<HabitState>().setActiveTab(2),
-                            child: Text(
-                              _viewMode == 0 ? '+ TAMBAH' : 'LIHAT SEMUA',
-                              style: const TextStyle(
+                            onPressed: () {
+                              final state = context.read<RecipeState>();
+                              state.setMaxBudget(12000);
+                              state.setActiveTab(1);
+                            },
+                            child: const Text(
+                              'LIHAT SEMUA',
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.4,
@@ -415,76 +380,141 @@ class _HomePageState extends State<HomePage> {
                         ],
                       ),
                     ),
-
-                    const SizedBox(height: 6),
-
-                    if (habitState.habits.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Center(
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.inbox_outlined,
-                                size: 48,
-                                color: AppColors.textSecondaryLight,
-                              ),
-                              const SizedBox(height: 8),
-                              const Text('Belum ada kebiasaan.'),
-                              const SizedBox(height: 12),
-                              ElevatedButton.icon(
-                                onPressed: () => _openCreateHabit(context),
-                                icon: const Icon(Icons.add_rounded),
-                                label: const Text('Tambah Kebiasaan'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    else if (_viewMode == 0)
-                      Padding(
+                    SizedBox(
+                      height: 214,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          children: habitState.habits.map((habit) {
-                            final progress = habitState.getProgress(habit.id);
-                            final done = habitState.isHabitCompleted(habit.id);
-                            final streak = habitState.getStreak(habit.id);
-
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: HabitCard(
-                                habit: habit,
-                                progress: progress,
-                                isCompleted: done,
-                                streak: streak,
-                                onTap: () => _openHabitDetail(context, habit),
-                                onActionTap: () {
-                                  final state = context.read<HabitState>();
-                                  final wasDone =
-                                      state.isHabitCompleted(habit.id);
-                                  state.incrementProgress(habit.id);
-                                  final nowDone =
-                                      state.isHabitCompleted(habit.id);
-                                  if (!wasDone && nowDone) {
-                                    context
-                                        .read<AccountState>()
-                                        .logCustomActivity(
-                                          'Menyelesaikan "${habit.title}"',
-                                        );
-                                  }
-                                },
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      )
-                    else
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: _WeeklySummaryList(habitState: habitState),
+                        itemCount: featured.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final recipe = featured[index];
+                          final fav = recipeState.isFavorite(recipe.id);
+                          return RecipeFeaturedCard(
+                            recipe: recipe,
+                            isFavorite: fav,
+                            onTap: () => _openDetail(context, recipe),
+                            onFavoriteTap: () {
+                              context
+                                  .read<RecipeState>()
+                                  .toggleFavorite(recipe.id);
+                              context.read<AccountState>().logCustomActivity(
+                                    fav
+                                        ? 'Menghapus "${recipe.name}" dari favorit'
+                                        : 'Menyimpan "${recipe.name}" ke favorit',
+                                  );
+                            },
+                          );
+                        },
                       ),
+                    ),
+                    const SizedBox(height: 18),
 
-                    // Bottom padding for floating bottom nav bar
+                    // Category chips
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        'Kategori Resep',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        children: [
+                          _CategoryPill(
+                            label: 'Semua',
+                            emoji: '🍽️',
+                            selected: recipeState.selectedCategory == null,
+                            onTap: () => context
+                                .read<RecipeState>()
+                                .setSelectedCategory(null),
+                          ),
+                          ...RecipeCategory.values.map(
+                            (cat) => Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: _CategoryPill(
+                                label: cat.label,
+                                emoji: cat.emoji,
+                                selected: recipeState.selectedCategory == cat,
+                                onTap: () => context
+                                    .read<RecipeState>()
+                                    .setSelectedCategory(cat),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // All recipes list
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              recipeState.selectedCategory == null
+                                  ? 'Semua Resep'
+                                  : 'Resep ${recipeState.selectedCategory!.label}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => _openCreateRecipe(context),
+                            child: const Text(
+                              '+ TAMBAH',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        children: list.map((recipe) {
+                          final fav = recipeState.isFavorite(recipe.id);
+                          final hasNote = recipeState.getNote(recipe.id) != null;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: RecipeCard(
+                              recipe: recipe,
+                              isFavorite: fav,
+                              hasNote: hasNote,
+                              onTap: () => _openDetail(context, recipe),
+                              onFavoriteTap: () {
+                                context
+                                    .read<RecipeState>()
+                                    .toggleFavorite(recipe.id);
+                                context.read<AccountState>().logCustomActivity(
+                                      fav
+                                          ? 'Menghapus "${recipe.name}" dari favorit'
+                                          : 'Menyimpan "${recipe.name}" ke favorit',
+                                    );
+                              },
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+
                     const SizedBox(height: 100),
                   ],
                 );
@@ -497,187 +527,59 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-    this.showDot = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  final bool showDot;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDark : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isDark ? AppColors.borderDark : AppColors.borderLight,
-            ),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(icon, size: 20),
-              if (showDot)
-                Positioned(
-                  top: 8,
-                  right: 9,
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.danger,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SegmentPill extends StatelessWidget {
-  const _SegmentPill({
+class _CategoryPill extends StatelessWidget {
+  const _CategoryPill({
     required this.label,
+    required this.emoji,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
+  final String emoji;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.primary
+              : (isDark ? AppColors.surfaceDark : Colors.white),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
             color: selected
-                ? (isDark ? AppColors.surfaceDarkElevated : Colors.white)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected
-                  ? (isDark ? Colors.white : AppColors.primary)
-                  : (isDark
-                      ? AppColors.textSecondaryDark
-                      : AppColors.textSecondaryLight),
-            ),
+                ? AppColors.primary
+                : (isDark ? AppColors.borderDark : AppColors.borderLight),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _WeeklySummaryList extends StatelessWidget {
-  const _WeeklySummaryList({required this.habitState});
-
-  final HabitState habitState;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: habitState.habits.map((habit) {
-        final daysDone = habitState.getCompletedDaysThisWeekForHabit(habit.id);
-        final ratio = habit.targetPerWeek == 0
-            ? 0.0
-            : (daysDone / habit.targetPerWeek).clamp(0.0, 1.0);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Card(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => HabitDetailPage(habit: habit),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(habit.icon, color: habit.color, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            habit.title,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        Text(
-                          '$daysDone / ${habit.targetPerWeek} hari',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: ratio >= 1.0
-                                ? AppColors.success
-                                : habit.color,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: ratio,
-                        minHeight: 8,
-                        backgroundColor: habit.color.withValues(alpha: 0.14),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          ratio >= 1.0 ? AppColors.success : habit.color,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 13)),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: selected
+                    ? Colors.white
+                    : (isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight),
               ),
             ),
-          ),
-        );
-      }).toList(),
+          ],
+        ),
+      ),
     );
   }
 }

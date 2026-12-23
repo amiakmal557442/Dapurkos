@@ -18,7 +18,7 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Modul 7: context.watch<AccountState>() updates when a new account registers.
+    // Modul 7: context.watch rebuilds when registered account count changes.
     final accountCount = context.watch<AccountState>().accounts.length;
 
     return Scaffold(
@@ -28,7 +28,7 @@ class WelcomePage extends StatelessWidget {
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Color(0xFF4B56FF),
+              Color(0xFFFF8652),
               AppColors.primary,
               AppColors.primaryDark,
             ],
@@ -36,7 +36,7 @@ class WelcomePage extends StatelessWidget {
             end: Alignment.bottomRight,
           ),
         ),
-        child: ConcentricRings(
+        child: WarmRings(
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -54,77 +54,77 @@ class WelcomePage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Top brand row
+                            // Top brand row (Wrap avoids overflow on narrow screens)
                             SizedBox(
                               width: double.infinity,
                               child: Wrap(
-                              spacing: 10,
-                              runSpacing: 8,
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    BrandMark(size: 40, inverted: true),
-                                    SizedBox(width: 10),
-                                    Text(
-                                      'habit_tracker',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.3,
+                                spacing: 10,
+                                runSpacing: 8,
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      BrandMark(size: 40, inverted: true),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'DapurKos',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.18),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.28),
                                       ),
                                     ),
-                                  ],
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.24),
+                                    child: Text(
+                                      'Akun terdaftar: $accountCount',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
-                                  child: Text(
-                                    'Akun terdaftar: $accountCount',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                                ],
                               ),
                             ),
 
-                            const SizedBox(height: 28),
-
-                            // Floating habit preview illustration (Routiner style)
-                            const _HeroHabitsShowcase(),
-
-                            const Spacer(),
                             const SizedBox(height: 24),
 
-                            // Tagline & Hero copy
+                            // Floating appetizing recipe showcase
+                            const _HeroRecipeShowcase(),
+
+                            const Spacer(),
+                            const SizedBox(height: 20),
+
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.15),
+                                color: Colors.white.withValues(alpha: 0.18),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Text(
-                                'Habit Tracker untuk Mahasiswa',
+                                'Katalog Resep Hemat Mahasiswa',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
@@ -134,7 +134,7 @@ class WelcomePage extends StatelessWidget {
                             ),
                             const SizedBox(height: 14),
                             const Text(
-                              'Waktu terbaik\nmemulai adalah\nsekarang!',
+                              'Masak hemat,\nlezat, dan cepat\ndi kos!',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 34,
@@ -145,22 +145,21 @@ class WelcomePage extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'Bangun kebiasaan belajar, olahraga, dan tidur teratur dengan pantauan streak harian serta statistik mingguan.',
+                              'Temukan resep sederhana dari bahan yang tersedia, simpan favorit, dan tulis catatan modifikasi versimu sendiri.',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.86),
+                                color: Colors.white.withValues(alpha: 0.9),
                                 fontSize: 14,
                                 height: 1.45,
                               ),
                             ),
                             const SizedBox(height: 24),
 
-                            // Primary CTA: Masuk
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
-                                  foregroundColor: AppColors.primary,
+                                  foregroundColor: AppColors.primaryDark,
                                   minimumSize: const Size(double.infinity, 54),
                                 ),
                                 onPressed: () => _openLogin(context),
@@ -168,9 +167,9 @@ class WelcomePage extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      'Mulai Sekarang',
+                                      'Mulai Memasak',
                                       style: TextStyle(
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w800,
                                         fontSize: 15,
                                       ),
                                     ),
@@ -182,14 +181,13 @@ class WelcomePage extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
 
-                            // Secondary CTA: Daftar
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   side: BorderSide(
-                                    color: Colors.white.withValues(alpha: 0.45),
+                                    color: Colors.white.withValues(alpha: 0.5),
                                     width: 1.4,
                                   ),
                                   minimumSize: const Size(double.infinity, 52),
@@ -226,8 +224,8 @@ class WelcomePage extends StatelessWidget {
   }
 }
 
-class _HeroHabitsShowcase extends StatelessWidget {
-  const _HeroHabitsShowcase();
+class _HeroRecipeShowcase extends StatelessWidget {
+  const _HeroRecipeShowcase();
 
   @override
   Widget build(BuildContext context) {
@@ -235,36 +233,30 @@ class _HeroHabitsShowcase extends StatelessWidget {
       height: 256,
       width: double.infinity,
       child: Stack(
-        alignment: Alignment.center,
         children: [
-          // Top-left floating habit pill
           const Positioned(
             top: 4,
             left: 0,
-            child: _FloatingHabitPill(
-              icon: Icons.menu_book_rounded,
-              iconColor: Color(0xFF1F7A4C),
-              title: 'Baca Buku',
-              subtitle: '20 hal/hari',
-              checked: true,
+            child: _FloatingRecipePill(
+              emoji: '🍚',
+              title: 'Nasi Goreng',
+              subtitle: '10 mnt • Rp 10rb',
+              badgeColor: AppColors.pastelPeach,
             ),
           ),
-          // Top-right floating habit pill
           const Positioned(
             top: 68,
             right: 0,
-            child: _FloatingHabitPill(
-              icon: Icons.directions_run_rounded,
-              iconColor: Color(0xFFC24D2C),
-              title: 'Olahraga',
-              subtitle: '30 menit',
-              checked: true,
+            child: _FloatingRecipePill(
+              emoji: '🥬',
+              title: 'Tumis Kangkung',
+              subtitle: '10 mnt • Rp 8rb',
+              badgeColor: AppColors.pastelMint,
             ),
           ),
-          // Middle-left streak badge
           Positioned(
             bottom: 66,
-            left: 4,
+            left: 0,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
@@ -281,22 +273,22 @@ class _HeroHabitsShowcase extends StatelessWidget {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('🔥', style: TextStyle(fontSize: 18)),
+                  Text('💰', style: TextStyle(fontSize: 18)),
                   SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '7 Hari Streak',
+                        'Hemat ≤ Rp 15rb',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimaryLight,
+                          color: AppColors.secondary,
                         ),
                       ),
                       Text(
-                        'Konsisten minggu ini',
+                        'Cocok untuk akhir bulan',
                         style: TextStyle(
                           fontSize: 10,
                           color: AppColors.textSecondaryLight,
@@ -308,16 +300,14 @@ class _HeroHabitsShowcase extends StatelessWidget {
               ),
             ),
           ),
-          // Bottom-right floating sleep pill
           const Positioned(
             bottom: 0,
             right: 0,
-            child: _FloatingHabitPill(
-              icon: Icons.bedtime_rounded,
-              iconColor: AppColors.primary,
-              title: 'Tidur Teratur',
-              subtitle: '22:30 WIB',
-              checked: false,
+            child: _FloatingRecipePill(
+              emoji: '🍜',
+              title: 'Mie Tek-Tek',
+              subtitle: '12 mnt • Rp 9rb',
+              badgeColor: AppColors.pastelApricot,
             ),
           ),
         ],
@@ -326,20 +316,18 @@ class _HeroHabitsShowcase extends StatelessWidget {
   }
 }
 
-class _FloatingHabitPill extends StatelessWidget {
-  const _FloatingHabitPill({
-    required this.icon,
-    required this.iconColor,
+class _FloatingRecipePill extends StatelessWidget {
+  const _FloatingRecipePill({
+    required this.emoji,
     required this.title,
     required this.subtitle,
-    required this.checked,
+    required this.badgeColor,
   });
 
-  final IconData icon;
-  final Color iconColor;
+  final String emoji;
   final String title;
   final String subtitle;
-  final bool checked;
+  final Color badgeColor;
 
   @override
   Widget build(BuildContext context) {
@@ -360,13 +348,14 @@ class _FloatingHabitPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.12),
+              color: badgeColor,
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, size: 18, color: iconColor),
+            alignment: Alignment.center,
+            child: Text(emoji, style: const TextStyle(fontSize: 19)),
           ),
           const SizedBox(width: 10),
           Column(
@@ -377,32 +366,19 @@ class _FloatingHabitPill extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textPrimaryLight,
                 ),
               ),
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.textSecondaryLight,
                 ),
               ),
             ],
-          ),
-          const SizedBox(width: 10),
-          Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              color: checked ? AppColors.primary : const Color(0xFFEEF1F7),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              checked ? Icons.check_rounded : Icons.schedule_rounded,
-              size: 13,
-              color: checked ? Colors.white : AppColors.textSecondaryLight,
-            ),
           ),
         ],
       ),
