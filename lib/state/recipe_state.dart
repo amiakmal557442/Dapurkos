@@ -137,6 +137,11 @@ class RecipeState extends ChangeNotifier {
   // =========================
 
   void setUserId(String? id) {
+    debugPrint('=== SET USER ID ===');
+    debugPrint('UID baru: $id');
+    debugPrint('UID lama: $_userId');
+    debugPrint('Database loading: $_isLoading');
+
     if (_userId == id) return;
 
     _userId = id;
@@ -170,8 +175,12 @@ class RecipeState extends ChangeNotifier {
     String uid,
     int version,
   ) async {
+    debugPrint('=== LOAD USER DATA ===');
+    debugPrint('UID: $uid');
+
     try {
       final cloudRecipes = await _recipeApi.getRecipes(uid);
+      debugPrint('Jumlah resep cloud: ${cloudRecipes.length}');
 
       if (!_isCurrent(uid, version)) return;
 
@@ -184,6 +193,9 @@ class RecipeState extends ChangeNotifier {
         uid,
         'favorites',
       ).get();
+
+      debugPrint('Jumlah dokumen favorit: ${favorites.docs.length}');
+      debugPrint('ID favorit Firestore: ${favorites.docs.map((doc) => doc.id).toList()}');
 
       final notes = await _collection(
         uid,
@@ -204,6 +216,10 @@ class RecipeState extends ChangeNotifier {
           .map((doc) => doc.id)
           .where(availableIds.contains)
           .toSet();
+
+      debugPrint('Jumlah ID resep tersedia: ${availableIds.length}');
+      debugPrint('Favorit setelah filter: $loadedFavorites');
+      debugPrint('Favorit tidak cocok: ${favorites.docs.map((doc) => doc.id).where((id) => !availableIds.contains(id)).toList()}');
 
       final loadedNotes = <String, RecipeNote>{};
 
@@ -227,17 +243,17 @@ class RecipeState extends ChangeNotifier {
           .where((term) => term.isNotEmpty)
           .toList();
 
+      for (final recipe in cloudRecipes) {
+        await _db.insertRecipe(recipe);
+      }
+
+      if (!_isCurrent(uid, version)) return;
+
       await _db.syncUserFavorites(uid, loadedFavorites);
 
       if (!_isCurrent(uid, version)) return;
 
       await _db.syncUserNotes(uid, loadedNotes);
-
-      if (!_isCurrent(uid, version)) return;
-
-      for (final recipe in cloudRecipes) {
-        await _db.insertRecipe(recipe);
-      }
 
       if (!_isCurrent(uid, version)) return;
 
@@ -259,7 +275,9 @@ class RecipeState extends ChangeNotifier {
         ..addAll(loadedSearches);
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('GAGAL LOAD USER DATA: $e');
+      debugPrintStack(stackTrace: stackTrace);
       debugPrint('Gagal memuat data pengguna dari cloud, fallback lokal: $e');
 
       try {

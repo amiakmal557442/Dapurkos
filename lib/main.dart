@@ -42,7 +42,12 @@ Future<void> main() async {
         ChangeNotifierProxyProvider<AccountState, RecipeState>(
           create: (_) => RecipeState(),
           update: (_, account, recipe) {
+            debugPrint('=== RECIPE PROVIDER ===');
+            debugPrint('Login: ${account.isLoggedIn}');
+            debugPrint('UID: ${account.uid}');
+
             recipe!.setUserId(account.uid);
+
             return recipe;
           },
         ),
