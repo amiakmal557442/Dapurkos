@@ -50,11 +50,12 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    Navigator.pushReplacement(
+    Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
         builder: (_) => const MainShellPage(),
       ),
+      (route) => false,
     );
   }
 

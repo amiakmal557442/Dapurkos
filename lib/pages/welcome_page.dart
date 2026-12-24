@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../state/account_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_mark.dart';
@@ -18,7 +19,6 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Modul 7: context.watch rebuilds when registered account count changes.
     final accountCount = context.watch<AccountState>().accounts.length;
 
     return Scaffold(
@@ -54,19 +54,23 @@ class WelcomePage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Top brand row (Wrap avoids overflow on narrow screens)
+                            // Brand DapurKos
                             SizedBox(
                               width: double.infinity,
                               child: Wrap(
                                 spacing: 10,
                                 runSpacing: 8,
                                 alignment: WrapAlignment.spaceBetween,
-                                crossAxisAlignment: WrapCrossAlignment.center,
+                                crossAxisAlignment:
+                                    WrapCrossAlignment.center,
                                 children: [
                                   const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      BrandMark(size: 44, inverted: true),
+                                      BrandMark(
+                                        size: 44,
+                                        inverted: true,
+                                      ),
                                       SizedBox(width: 10),
                                       Text(
                                         'DapurKos',
@@ -80,17 +84,21 @@ class WelcomePage extends StatelessWidget {
                                     ],
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(
+                                    padding:
+                                        const EdgeInsets.symmetric(
                                       horizontal: 10,
                                       vertical: 5,
                                     ),
                                     decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.18),
-                                      borderRadius: BorderRadius.circular(20),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.18,
+                                      ),
+                                      borderRadius:
+                                          BorderRadius.circular(20),
                                       border: Border.all(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.28),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.28,
+                                        ),
                                       ),
                                     ),
                                     child: Text(
@@ -108,7 +116,7 @@ class WelcomePage extends StatelessWidget {
 
                             const SizedBox(height: 24),
 
-                            // Floating appetizing recipe showcase
+                            // Foto makanan
                             const _HeroRecipeShowcase(),
 
                             const Spacer(),
@@ -120,7 +128,9 @@ class WelcomePage extends StatelessWidget {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.18),
+                                color: Colors.white.withValues(
+                                  alpha: 0.18,
+                                ),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Text(
@@ -132,7 +142,9 @@ class WelcomePage extends StatelessWidget {
                                 ),
                               ),
                             ),
+
                             const SizedBox(height: 14),
+
                             const Text(
                               'Masak hemat,\nlezat, dan cepat\ndi kos!',
                               style: TextStyle(
@@ -143,28 +155,38 @@ class WelcomePage extends StatelessWidget {
                                 letterSpacing: -0.8,
                               ),
                             ),
+
                             const SizedBox(height: 10),
+
                             Text(
                               'Temukan resep sederhana dari bahan yang tersedia, simpan favorit, dan tulis catatan modifikasi versimu sendiri.',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.9),
+                                color: Colors.white.withValues(
+                                  alpha: 0.9,
+                                ),
                                 fontSize: 14,
                                 height: 1.45,
                               ),
                             ),
+
                             const SizedBox(height: 24),
 
+                            // Tombol login
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
                                   foregroundColor: AppColors.primaryDark,
-                                  minimumSize: const Size(double.infinity, 54),
+                                  minimumSize: const Size(
+                                    double.infinity,
+                                    54,
+                                  ),
                                 ),
                                 onPressed: () => _openLogin(context),
                                 child: const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.center,
                                   children: [
                                     Text(
                                       'Mulai Memasak',
@@ -174,23 +196,33 @@ class WelcomePage extends StatelessWidget {
                                       ),
                                     ),
                                     SizedBox(width: 8),
-                                    Icon(Icons.arrow_forward_rounded, size: 18),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 18,
+                                    ),
                                   ],
                                 ),
                               ),
                             ),
+
                             const SizedBox(height: 12),
 
+                            // Tombol registrasi
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   side: BorderSide(
-                                    color: Colors.white.withValues(alpha: 0.5),
+                                    color: Colors.white.withValues(
+                                      alpha: 0.5,
+                                    ),
                                     width: 1.4,
                                   ),
-                                  minimumSize: const Size(double.infinity, 52),
+                                  minimumSize: const Size(
+                                    double.infinity,
+                                    52,
+                                  ),
                                 ),
                                 onPressed: () async {
                                   final registered =
@@ -200,14 +232,18 @@ class WelcomePage extends StatelessWidget {
                                       builder: (_) => const RegisterPage(),
                                     ),
                                   );
-                                  if (!context.mounted || registered != true) {
+
+                                  if (!context.mounted ||
+                                      registered != true) {
                                     return;
                                   }
+
                                   _openLogin(context);
                                 },
                                 child: const Text('Daftar Akun Baru'),
                               ),
                             ),
+
                             const SizedBox(height: 8),
                           ],
                         ),
@@ -234,31 +270,41 @@ class _HeroRecipeShowcase extends StatelessWidget {
       width: double.infinity,
       child: Stack(
         children: [
+          // Nasi Goreng
           const Positioned(
             top: 4,
             left: 0,
             child: _FloatingRecipePill(
-              emoji: '🍚',
+              imageUrl:
+                  'https://www.arise-app.com/images/dishes/en/nasi-goreng-1dba9e.webp',
               title: 'Nasi Goreng',
               subtitle: '10 mnt • Rp 10rb',
               badgeColor: AppColors.pastelPeach,
             ),
           ),
+
+          // Tumis Kangkung
           const Positioned(
             top: 68,
             right: 0,
             child: _FloatingRecipePill(
-              emoji: '🥬',
+              imageUrl:
+                  'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/tumis_kangkung.jpg',
               title: 'Tumis Kangkung',
               subtitle: '10 mnt • Rp 8rb',
               badgeColor: AppColors.pastelMint,
             ),
           ),
+
+          // Kartu hemat
           Positioned(
             bottom: 66,
             left: 0,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 10,
+              ),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
@@ -273,7 +319,11 @@ class _HeroRecipeShowcase extends StatelessWidget {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('💰', style: TextStyle(fontSize: 18)),
+                  Icon(
+                    Icons.savings_rounded,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
                   SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,11 +350,14 @@ class _HeroRecipeShowcase extends StatelessWidget {
               ),
             ),
           ),
+
+          // Mie Tek-Tek
           const Positioned(
             bottom: 0,
             right: 0,
             child: _FloatingRecipePill(
-              emoji: '🍜',
+              imageUrl:
+                  'https://blue.kumparan.com/image/upload/fl_progressive%2Cfl_lossy%2Cc_fill%2Cq_auto%3Abest%2Cw_640/v1637036952/rl9hwoe3umdygfmhnba8.jpg',
               title: 'Mie Tek-Tek',
               subtitle: '12 mnt • Rp 9rb',
               badgeColor: AppColors.pastelApricot,
@@ -318,13 +371,13 @@ class _HeroRecipeShowcase extends StatelessWidget {
 
 class _FloatingRecipePill extends StatelessWidget {
   const _FloatingRecipePill({
-    required this.emoji,
+    required this.imageUrl,
     required this.title,
     required this.subtitle,
     required this.badgeColor,
   });
 
-  final String emoji;
+  final String imageUrl;
   final String title;
   final String subtitle;
   final Color badgeColor;
@@ -332,7 +385,10 @@ class _FloatingRecipePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 10,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -347,17 +403,50 @@ class _FloatingRecipePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: badgeColor,
-              borderRadius: BorderRadius.circular(11),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              imageUrl,
+              width: 44,
+              height: 44,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) {
+                  return child;
+                }
+
+                return Container(
+                  width: 44,
+                  height: 44,
+                  color: badgeColor,
+                  alignment: Alignment.center,
+                  child: const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                    ),
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: 44,
+                  height: 44,
+                  color: badgeColor,
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.restaurant_rounded,
+                    color: AppColors.primaryDark,
+                    size: 22,
+                  ),
+                );
+              },
             ),
-            alignment: Alignment.center,
-            child: Text(emoji, style: const TextStyle(fontSize: 19)),
           ),
+
           const SizedBox(width: 10),
+
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,

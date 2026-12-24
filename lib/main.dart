@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
-import 'models/user.dart';
 import 'pages/welcome_page.dart';
+import 'pages/main_shell_page.dart';
 import 'services/notification_service.dart';
 import 'state/account_state.dart';
 import 'state/recipe_state.dart';
@@ -21,28 +21,24 @@ Future<void> main() async {
 
   await NotificationService().initialize();
 
+  // Periksa sesi login sebelum aplikasi ditampilkan.
+  final accountState = AccountState();
+  await accountState.restoreSession();
+
   runApp(
     MultiProvider(
       providers: [
-        // =========================
         // ACCOUNT STATE
-        // =========================
-        ChangeNotifierProvider(
-          create: (_) => AccountState(
-            seedAccount: DapurKosApp.sampleUser,
-          ),
+        ChangeNotifierProvider<AccountState>.value(
+          value: accountState,
         ),
 
-        // =========================
         // THEME STATE
-        // =========================
         ChangeNotifierProvider(
           create: (_) => ThemeState(),
         ),
 
-        // =========================
         // RECIPE STATE PER ACCOUNT
-        // =========================
         ChangeNotifierProxyProvider<AccountState, RecipeState>(
           create: (_) => RecipeState(),
           update: (_, account, recipe) {
@@ -51,9 +47,7 @@ Future<void> main() async {
           },
         ),
 
-        // =========================
         // MEAL STATE PER ACCOUNT
-        // =========================
         ChangeNotifierProxyProvider<AccountState, MealState>(
           create: (_) => MealState(),
           update: (_, account, meal) {
@@ -62,22 +56,20 @@ Future<void> main() async {
           },
         ),
       ],
-      child: const DapurKosApp(),
+      child: DapurKosApp(
+        initialLoggedIn: accountState.isLoggedIn,
+      ),
     ),
   );
 }
 
 class DapurKosApp extends StatelessWidget {
-  const DapurKosApp({super.key});
+  const DapurKosApp({
+    super.key,
+    this.initialLoggedIn = false,
+  });
 
-  static const User sampleUser = User(
-    name: 'Akmal Hidayat',
-    nim: '2210114001',
-    email: 'akmal@mahasiswa.ac.id',
-    password: '123456',
-    age: 21,
-    role: 'Mahasiswa',
-  );
+  final bool initialLoggedIn;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +86,9 @@ class DapurKosApp extends StatelessWidget {
       routes: {
         '/welcome': (_) => const WelcomePage(),
       },
-      home: const WelcomePage(),
+      home: initialLoggedIn
+          ? const MainShellPage()
+          : const WelcomePage(),
     );
   }
 }

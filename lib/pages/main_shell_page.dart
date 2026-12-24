@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/recipe.dart';
@@ -14,8 +15,51 @@ import 'profile_page.dart';
 import 'recipe_form_page.dart';
 import 'search_page.dart';
 
-class MainShellPage extends StatelessWidget {
+class MainShellPage extends StatefulWidget {
   const MainShellPage({super.key});
+
+  @override
+  State<MainShellPage> createState() => _MainShellPageState();
+}
+
+class _MainShellPageState extends State<MainShellPage> {
+  DateTime? _lastBackPressed;
+
+  void _handleBack(int tabIndex) {
+    // Jika bukan di Home, kembali ke Home terlebih dahulu.
+    if (tabIndex != 0) {
+      _lastBackPressed = null;
+      context.read<RecipeState>().setActiveTab(0);
+      return;
+    }
+
+    final now = DateTime.now();
+
+    // Tekan kedua dalam waktu 2 detik.
+    if (_lastBackPressed != null &&
+        now.difference(_lastBackPressed!) <
+            const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+
+    // Simpan waktu penekanan pertama.
+    _lastBackPressed = now;
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger.hideCurrentSnackBar();
+
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Tekan sekali lagi untuk keluar.',
+        ),
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 
   Future<void> _openCreateRecipe(BuildContext context) async {
     final created = await Navigator.push<Recipe>(
@@ -31,7 +75,6 @@ class MainShellPage extends StatelessWidget {
     final accountState = context.read<AccountState>();
     final messenger = ScaffoldMessenger.of(context);
 
-    // Tampilkan indikator loading selama penyimpanan.
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -44,15 +87,12 @@ class MainShellPage extends StatelessWidget {
     );
 
     try {
-      // Tunggu proses penyimpanan selesai.
       await recipeState.addRecipe(created);
 
       if (!context.mounted) return;
 
-      // Tutup dialog loading.
       Navigator.of(context, rootNavigator: true).pop();
 
-      // Catat aktivitas setelah penyimpanan berhasil.
       accountState.logCustomActivity(
         'Menambah resep "${created.name}"',
       );
@@ -68,7 +108,6 @@ class MainShellPage extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
 
-      // Tutup dialog loading ketika terjadi error.
       Navigator.of(context, rootNavigator: true).pop();
 
       debugPrint('Gagal menambahkan resep: $e');
@@ -86,7 +125,6 @@ class MainShellPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Guard terhadap currentUser null saat logout.
     final user = context.select<AccountState, User?>(
       (s) => s.currentUser,
     );
@@ -97,23 +135,33 @@ class MainShellPage extends StatelessWidget {
       (s) => s.activeTabIndex,
     );
 
-    return Scaffold(
-      extendBody: true,
-      drawer: const AppDrawer(),
-      body: IndexedStack(
-        index: tabIndex,
-        children: const [
-          HomePage(),
-          SearchPage(),
-          FavoritesPage(),
-          ProfilePage(),
-        ],
-      ),
-      bottomNavigationBar: CustomBottomNav(
-        currentIndex: tabIndex,
-        onTabSelected: (index) =>
-            context.read<RecipeState>().setActiveTab(index),
-        onAddPressed: () => _openCreateRecipe(context),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+
+        _handleBack(tabIndex);
+      },
+      child: Scaffold(
+        extendBody: true,
+        drawer: const AppDrawer(),
+        body: IndexedStack(
+          index: tabIndex,
+          children: const [
+            HomePage(),
+            SearchPage(),
+            FavoritesPage(),
+            ProfilePage(),
+          ],
+        ),
+        bottomNavigationBar: CustomBottomNav(
+          currentIndex: tabIndex,
+          onTabSelected: (index) {
+            _lastBackPressed = null;
+            context.read<RecipeState>().setActiveTab(index);
+          },
+          onAddPressed: () => _openCreateRecipe(context),
+        ),
       ),
     );
   }

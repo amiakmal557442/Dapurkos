@@ -58,7 +58,45 @@ class AccountState extends ChangeNotifier {
         return 'Terjadi kesalahan. Silakan coba lagi.';
     }
   }
+Future<void> restoreSession() async {
+  final firebaseUser = _auth.currentUser;
 
+  if (firebaseUser == null) {
+    _currentUser = null;
+    notifyListeners();
+    return;
+  }
+
+  try {
+    final doc = await _db
+        .collection('users')
+        .doc(firebaseUser.uid)
+        .get();
+
+    final data = doc.data();
+
+    if (data == null) {
+      _currentUser = null;
+      await _auth.signOut();
+      return;
+    }
+
+    _currentUser = User(
+      name: data['name'] ?? '',
+      nim: data['nim'] ?? '',
+      email: data['email'] ?? firebaseUser.email ?? '',
+      password: '',
+      age: (data['age'] as num?)?.toInt() ?? 20,
+      role: data['role'] ?? 'Mahasiswa',
+    );
+  } catch (e) {
+    debugPrint('Gagal memulihkan sesi: $e');
+    _currentUser = null;
+    _errorMessage = 'Gagal memuat profil pengguna.';
+  } finally {
+    notifyListeners();
+  }
+}
   Future<bool> register(User user) async {
     if (_isLoading) return false;
 
