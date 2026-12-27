@@ -19,7 +19,8 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  await NotificationService().initialize();
+  // Inisialisasi layanan notifikasi.
+  await NotificationService.instance.initialize();
 
   // Periksa sesi login sebelum aplikasi ditampilkan.
   final accountState = AccountState();
@@ -28,17 +29,14 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
-        // ACCOUNT STATE
         ChangeNotifierProvider<AccountState>.value(
           value: accountState,
         ),
 
-        // THEME STATE
         ChangeNotifierProvider(
           create: (_) => ThemeState(),
         ),
 
-        // RECIPE STATE PER ACCOUNT
         ChangeNotifierProxyProvider<AccountState, RecipeState>(
           create: (_) => RecipeState(),
           update: (_, account, recipe) {
@@ -52,7 +50,6 @@ Future<void> main() async {
           },
         ),
 
-        // MEAL STATE PER ACCOUNT
         ChangeNotifierProxyProvider<AccountState, MealState>(
           create: (_) => MealState(),
           update: (_, account, meal) {

@@ -1,17 +1,18 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../lib/main.dart' as app;
-import '../lib/firebase_options.dart';
-import '../lib/pages/welcome_page.dart';
-import '../lib/pages/login_page.dart';
-import '../lib/pages/main_shell_page.dart';
-import '../lib/pages/home_page.dart';
-import '../lib/pages/profile_page.dart';
-import '../lib/widgets/custom_bottom_nav.dart';
+import 'package:dapurkos/main.dart' as app;
+import 'package:dapurkos/firebase_options.dart';
+import 'package:dapurkos/pages/welcome_page.dart';
+import 'package:dapurkos/pages/login_page.dart';
+import 'package:dapurkos/pages/main_shell_page.dart';
+import 'package:dapurkos/pages/home_page.dart';
+import 'package:dapurkos/pages/profile_page.dart';
+import 'package:dapurkos/widgets/custom_bottom_nav.dart';
 
 Future<void> waitForWidget(
   WidgetTester tester,
@@ -112,7 +113,7 @@ void main() {
       debugPrint('PASS: Login berhasil.');
       debugPrint('PASS: HomePage tampil.');
 
-      // 7. Buka Profil melalui ikon bottom navigation.
+      // 7. Buka halaman Profil.
       final profileTab = find.descendant(
         of: find.byType(CustomBottomNav),
         matching: find.byIcon(Icons.person_rounded),
@@ -127,7 +128,7 @@ void main() {
 
       debugPrint('PASS: ProfilePage tampil.');
 
-      // 8. Temukan tombol Keluar pada halaman Profil.
+      // 8. Temukan tombol Keluar.
       final logoutTile = find.descendant(
         of: find.byType(ProfilePage),
         matching: find.widgetWithText(ListTile, 'Keluar'),

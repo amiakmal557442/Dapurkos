@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/user.dart';
+import '../services/notification_service.dart';
 
 class AccountState extends ChangeNotifier {
   AccountState({
@@ -58,45 +59,52 @@ class AccountState extends ChangeNotifier {
         return 'Terjadi kesalahan. Silakan coba lagi.';
     }
   }
-Future<void> restoreSession() async {
-  final firebaseUser = _auth.currentUser;
 
-  if (firebaseUser == null) {
-    _currentUser = null;
-    notifyListeners();
-    return;
-  }
+  Future<void> restoreSession() async {
+    final firebaseUser = _auth.currentUser;
 
-  try {
-    final doc = await _db
-        .collection('users')
-        .doc(firebaseUser.uid)
-        .get();
-
-    final data = doc.data();
-
-    if (data == null) {
+    if (firebaseUser == null) {
       _currentUser = null;
-      await _auth.signOut();
+      notifyListeners();
       return;
     }
 
-    _currentUser = User(
-      name: data['name'] ?? '',
-      nim: data['nim'] ?? '',
-      email: data['email'] ?? firebaseUser.email ?? '',
-      password: '',
-      age: (data['age'] as num?)?.toInt() ?? 20,
-      role: data['role'] ?? 'Mahasiswa',
-    );
-  } catch (e) {
-    debugPrint('Gagal memulihkan sesi: $e');
-    _currentUser = null;
-    _errorMessage = 'Gagal memuat profil pengguna.';
-  } finally {
-    notifyListeners();
+    try {
+      final doc = await _db
+          .collection('users')
+          .doc(firebaseUser.uid)
+          .get();
+
+      final data = doc.data();
+
+      if (data == null) {
+        _currentUser = null;
+        await _auth.signOut();
+        return;
+      }
+
+      _currentUser = User(
+        name: data['name'] ?? '',
+        nim: data['nim'] ?? '',
+        email: data['email'] ?? firebaseUser.email ?? '',
+        password: '',
+        age: (data['age'] as num?)?.toInt() ?? 20,
+        role: data['role'] ?? 'Mahasiswa',
+      );
+
+      // Daftarkan FCM Token untuk sesi login yang dipulihkan.
+      await NotificationService.instance.registerToken(
+        firebaseUser.uid,
+      );
+    } catch (e) {
+      debugPrint('Gagal memulihkan sesi: $e');
+      _currentUser = null;
+      _errorMessage = 'Gagal memuat profil pengguna.';
+    } finally {
+      notifyListeners();
+    }
   }
-}
+
   Future<bool> register(User user) async {
     if (_isLoading) return false;
 
@@ -181,6 +189,12 @@ Future<void> restoreSession() async {
       );
 
       _addActivity('Login berhasil');
+
+      // Ambil dan simpan FCM Token setelah login.
+      await NotificationService.instance.registerToken(
+        firebaseUser.uid,
+      );
+
       return true;
     } on auth.FirebaseAuthException catch (e) {
       _errorMessage = _firebaseError(e.code);
@@ -195,10 +209,14 @@ Future<void> restoreSession() async {
   }
 
   Future<void> logout() async {
+    NotificationService.instance.clearUser();
+
     await _auth.signOut();
+
     _currentUser = null;
     _activities.clear();
     _errorMessage = null;
+
     notifyListeners();
   }
 
